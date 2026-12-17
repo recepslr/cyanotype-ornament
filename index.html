@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyanotype ornament negative maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1a33);--ink:light-dark(#0d1b33,#e8eef8);--blue:#123f8c;--deep:light-dark(#0b2a63,#06142e);--sun:#ffc21a;--line:light-dark(#d6deea,#25406b);--card:light-dark(#f2f6fc,#10264a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.05;margin:0}
+button,input,select{font:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);color:#fff;padding:22px 20px}
+header div{max-width:1240px;margin:auto;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4vw,44px);font-weight:800}
+header p{margin:4px 0 0;opacity:.85;max-width:60ch}
+.sunmark{width:44px;height:44px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px #ffc21a44}
+</style>
+<header><div><span class="sunmark" aria-hidden="true"></span><section><h1>Cyanotype ornament negative</h1><p>Photo in, actual-size 4-inch round negative out — ready to print on transparency film and lay on your bisque ornament in the sun.</p></section></div></header>
+
+<style>
+.bar{max-width:1240px;margin:18px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.bar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar button{text-align:start;padding:10px 14px;border-radius:12px;border:0;background:var(--card);color:var(--ink);font-weight:600;opacity:.5;cursor:default;min-height:56px}
+.bar button.on{opacity:1;background:var(--blue);color:#fff}
+.bar button.done{opacity:1;cursor:pointer}
+.bar small{display:block;font-weight:400;font-size:13px}
+main{max-width:1240px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+main[hidden],.box[hidden],.prog[hidden]{display:none}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:14px;padding:12px;display:grid;gap:12px;align-content:start}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.view{background:var(--card);border-radius:14px;padding:12px;text-align:center}
+.view b{display:block;font-size:14px;margin-bottom:8px}
+.round{width:100%;aspect-ratio:1;border-radius:50%;display:block;touch-action:none;background:#000;cursor:grab}
+#fitc{max-width:560px;margin:auto;background:#1a2433}
+#ed{width:100%;aspect-ratio:1;display:block;border-radius:8px;touch-action:none;cursor:grab}
+.drop{border:2px dashed var(--blue);border-radius:14px;padding:16px;text-align:center;cursor:pointer}
+.drop.on{background:#ffc21a33}
+.drop input{display:none}
+.hint{font-size:13px;opacity:.75;margin:0;text-align:center}
+.ctl{display:grid;gap:14px;align-content:start}
+.ctl label{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.2em;align-items:center;gap:10px;font-size:15px}
+.ctl output{text-align:end;font-variant-numeric:tabular-nums;font-size:14px}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.btn.main{background:var(--blue);color:#fff}
+.btn.go{background:var(--sun);border-color:var(--sun);color:#0d1b33;font-size:17px;padding:0 22px}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:flex;flex-wrap:wrap;border:2px solid var(--blue);border-radius:10px;overflow:hidden}
+.seg button{flex:1 1 auto;min-height:44px;border:0;background:transparent;color:var(--ink);font-weight:600;cursor:pointer;padding:0 12px}
+.seg button[aria-pressed=true]{background:var(--blue);color:#fff}
+.chk{display:flex!important;gap:10px;align-items:center}
+.chk input{width:22px;height:22px;accent-color:var(--blue)}
+select{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px}
+.msg{font-size:14px;min-height:1.4em;margin:0}
+h2{font-size:22px;margin-bottom:4px}
+.box{background:var(--card);border-radius:14px;padding:14px;display:grid;gap:12px}
+.box p{margin:0;font-size:14px;opacity:.8}
+.prog{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--sun);transition:width .2s}
+</style>
+<nav class="bar" aria-label="Steps">
+  <button id="b1" class="on" type="button">1 · Fit & resize<small>Place the photo in the circle</small></button>
+  <button id="b2" type="button">2 · Remove background<small>One-click AI cut-out</small></button>
+  <button id="b3" type="button">3 · Fine-tune<small>Clean up the edges</small></button>
+  <button id="b4" type="button">4 · Make negative<small>Tune, preview, download</small></button>
+</nav>
+
+<!-- STEP 1 -->
+<main id="s1">
+<section class="panel">
+  <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><b>Choose your horse photo</b> or drop it here</label>
+  <canvas id="fitc" class="round" width="600" height="600" aria-label="Photo inside the 4-inch circle. Drag to move."></canvas>
+  <p class="hint">Drag to move · scroll to zoom · dashed ring = ornament edge</p>
+</section>
+<section class="ctl">
+  <div class="box">
+    <h2>Fit & resize</h2>
+    <p>Place the horse inside the 4-inch circle. The outer band past the dashed ring is extra margin.</p>
+    <label>Zoom <input type="range" id="zoom" min="0.3" max="5" step="0.01" value="1"><output id="zoomO">1.00×</output></label>
+    <label>Rotate <input type="range" id="rot" min="-180" max="180" step="1" value="0"><output id="rotO">0°</output></label>
+    <label class="chk"><input type="checkbox" id="flip"> Flip photo left ↔ right</label>
+    <div class="row"><button class="btn" id="fit" type="button">Reset fit</button></div>
+  </div>
+  <div class="row"><button class="btn go" id="next1" type="button" disabled>Next: remove background →</button></div>
+  <p class="msg" id="msgF" role="status"></p>
+</section>
+</main>
+
+<!-- STEPS 2 & 3 share the editor -->
+<main id="s23" hidden>
+<section class="panel">
+  <canvas id="ed" width="900" height="900" aria-label="Fitted photo. Checkerboard shows removed background."></canvas>
+  <p class="hint" id="edhint">Checkerboard = background removed.</p>
+</section>
+<section class="ctl">
+  <div class="box" id="p2">
+    <h2>Remove background</h2>
+    <p>One click. An AI model runs right here in your browser — the first run downloads it (about 36 MB), then it's quick.</p>
+    <div class="row">
+      <button class="btn main" id="auto" type="button">Remove background</button>
+      <button class="btn" id="clear" type="button">Show original</button>
+    </div>
+    <div class="prog" id="prog" hidden><i id="progBar"></i></div>
+    <p class="msg" id="msg1" role="status"></p>
+    <div class="row">
+      <button class="btn" id="back2" type="button">← Back</button>
+      <button class="btn go" id="next2" type="button" disabled>Next: fine-tune →</button>
+      <button class="btn" id="skip" type="button">Keep background</button>
+    </div>
+  </div>
+
+  <div class="box" id="p3" hidden>
+    <h2>Fine-tune</h2>
+    <label>Edge <input type="range" id="shift" min="-5" max="5" step="1" value="0"><output id="shiftO">0</output></label>
+    <p style="margin-top:-8px">Left shrinks the cut-out (removes halo), right grows it (brings back mane and tail hair).</p>
+    <label>Softness <input type="range" id="soft" min="0" max="5" step="1" value="0"><output id="softO">0</output></label>
+    <div class="seg" role="group" aria-label="Editing tool">
+      <button type="button" data-mode="hand" aria-pressed="true">✋ Move view</button>
+      <button type="button" data-mode="erase" aria-pressed="false">Erase</button>
+      <button type="button" data-mode="restore" aria-pressed="false">Restore</button>
+      <button type="button" data-mode="wand" aria-pressed="false">Wand</button>
+    </div>
+    <label>Brush size <input type="range" id="brush" min="4" max="90" step="1" value="24"><output id="brushO">24</output></label>
+    <label>Wand range <input type="range" id="tol" min="4" max="60" step="1" value="20"><output id="tolO">20</output></label>
+    <div class="row">
+      <button class="btn" id="zin" type="button" aria-label="Zoom in">＋</button>
+      <button class="btn" id="zout" type="button" aria-label="Zoom out">－</button>
+      <button class="btn" id="zfit" type="button">Fit view</button>
+      <button class="btn" id="undo" type="button" disabled>Undo</button>
+      <button class="btn" id="redo0" type="button">Reset edits</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="red"> Show removed area in red</label>
+    <div class="row">
+      <button class="btn" id="back3" type="button">← Back</button>
+      <button class="btn go" id="next3" type="button">Next: make negative →</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- STEP 4 -->
+<main id="s4" hidden>
+<section>
+  <div class="stage">
+    <div class="view"><b>Negative (what you print)</b><canvas id="cv" class="round" width="600" height="600" aria-label="Negative preview" style="cursor:default"></canvas></div>
+    <div class="view"><b>Expected sun print</b><canvas id="sim" class="round" width="600" height="600" aria-label="Simulated cyanotype result" style="cursor:default"></canvas></div>
+  </div>
+</section>
+<section class="ctl">
+  <h2>Make the negative</h2>
+  <label>Brightness <input type="range" id="bri" min="-60" max="60" step="1" value="0"><output id="briO">0</output></label>
+  <label>Contrast <input type="range" id="con" min="-30" max="100" step="1" value="25"><output id="conO">25</output></label>
+  <label style="grid-template-columns:7.5em minmax(0,1fr)">Background <select id="bgmode"><option value="white">Stays white clay</option><option value="blue">Turns solid blue</option></select></label>
+  <label class="chk"><input type="checkbox" id="mirror" checked> Mirror for printing (ink side down on the ornament)</label>
+  <div class="row"><button class="btn" id="reset" type="button">Reset tuning</button><button class="btn" id="back4" type="button">← Back</button></div>
+  <div class="row">
+    <button class="btn main" id="pdf" type="button">Download print PDF</button>
+    <button class="btn" id="png" type="button">Download PNG</button>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+</section>
+</main>
+
+<style>
+.steps{background:var(--deep);color:#fff}
+.steps div{max-width:1240px;margin:auto;padding:28px 16px}
+.steps ol{margin:12px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.steps li{background:#ffffff14;border-radius:12px;padding:14px;font-size:15px}
+.steps li b{display:block;color:var(--sun);font-size:16px;margin-bottom:4px}
+.steps h2{color:#fff}
+</style>
+<section class="steps"><div>
+<h2>From screen to sun</h2>
+<ol>
+<li><b>1 · Print</b>Inkjet transparency film, best quality, "Actual size / 100%". Measure the 1-inch line on the sheet. Stack both copies if the black looks thin.</li>
+<li><b>2 · Coat</b>In dim light, brush cyanotype solution (mix A + B 1:1) on the bisque in thin, even coats. Let it dry fully in the dark.</li>
+<li><b>3 · Place</b>Lay the film ink-side down on the ornament and press it flat with glass or clear tape so no light sneaks under.</li>
+<li><b>4 · Expose</b>Full sun, roughly 10–20 min, until the open areas turn bronze-grey. Do a test tile first.</li>
+<li><b>5 · Rinse</b>Rinse in cool water until the water runs clear — the blue deepens over 24 h. A splash of hydrogen peroxide speeds it up.</li>
+<li><b>6 · Seal</b>Bisque stays porous; seal with matte acrylic or a sealer once dry. Don't glaze-fire it — heat destroys the blue.</li>
+</ol>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const val=id=>parseFloat($(id).value);
+const DPI=300,DIA=4,BLEED=0.1,FULL=Math.round((DIA+2*BLEED)*DPI); // 1260 px = 4.2 in
+const RING=DIA/(DIA+2*BLEED);                                       // ornament edge as share of the circle
+const S={photo:null,pw:0,ph:0,x:0,y:0,baked:false,
+  img:null,w:FULL,h:FULL,data:null,cut:null,cutCtx:null,red:null,redCtx:null,
+  base:null,ref:null,ero:null,res:null,mask:null,keepBg:false,mode:'hand',undo:[],dirty:true,done:0};
+
+/* ================= navigation ================= */
+let step=1;
+function go(n){
+  step=n;
+  $('s1').hidden=n!==1;$('s23').hidden=!(n===2||n===3);$('s4').hidden=n!==4;
+  $('p2').hidden=n!==2;$('p3').hidden=n!==3;
+  for(let i=1;i<=4;i++)$('b'+i).className=i===n?'on':(i<=S.done+1?'done':'');
+  if(n===1)drawFit();
+  if(n===2||n===3){if(n===3)setMode(S.mode);else{ed.style.cursor='default';$('edhint').textContent='Checkerboard = background removed.'}drawEd()}
+  if(n===4)req();
+  scrollTo({top:0,behavior:'smooth'});
+}
+for(let i=1;i<=4;i++)$('b'+i).addEventListener('click',()=>{if(i!==step&&i<=S.done+1)tryGo(i)});
+function tryGo(n){
+  if(!S.photo)return;
+  if(n>=2&&!S.baked)bake();
+  if(n===3&&!S.base)return;
+  if(n===4&&!S.base&&!S.keepBg)return;
+  go(n);
+}
+$('next1').addEventListener('click',()=>{if(!S.baked)bake();S.done=Math.max(S.done,1);go(2)});
+$('back2').addEventListener('click',()=>go(1));
+$('next2').addEventListener('click',()=>{S.keepBg=false;S.dirty=true;S.done=Math.max(S.done,2);go(3)});
+$('skip').addEventListener('click',()=>{S.keepBg=true;S.dirty=true;S.done=Math.max(S.done,3);$('msg').textContent='Using the full photo with its background.';go(4)});
+$('back3').addEventListener('click',()=>go(2));
+$('next3').addEventListener('click',()=>{S.keepBg=false;S.dirty=true;S.done=Math.max(S.done,3);$('msg').textContent='';go(4)});
+$('back4').addEventListener('click',()=>go(S.keepBg?2:3));
+
+/* ================= STEP 1: fit & resize ================= */
+const fitc=$('fitc'),fctx=fitc.getContext('2d');
+function drawPhoto(g,size){
+  const k=size/FULL;
+  g.save();g.translate(size/2+S.x*k,size/2+S.y*k);
+  g.rotate(val('rot')*Math.PI/180);
+  const base=FULL/Math.min(S.pw,S.ph)*val('zoom')*k;
+  g.scale(base*($('flip').checked?-1:1),base);
+  g.drawImage(S.photo,-S.pw/2,-S.ph/2);g.restore();
+}
+function drawFit(){
+  const n=fitc.width;
+  fctx.fillStyle='#1a2433';fctx.fillRect(0,0,n,n);
+  if(S.photo)drawPhoto(fctx,n);
+  else{fctx.fillStyle='#e8eef8';fctx.font='600 24px Archivo,sans-serif';fctx.textAlign='center';fctx.fillText('Your photo appears here',n/2,n/2)}
+  fctx.save();fctx.beginPath();fctx.arc(n/2,n/2,n/2,0,7);fctx.arc(n/2,n/2,n/2*RING,0,7,true);fctx.fillStyle='rgba(0,0,0,.35)';fctx.fill();
+  fctx.setLineDash([8,8]);fctx.lineWidth=2;fctx.strokeStyle='#ffc21a';fctx.beginPath();fctx.arc(n/2,n/2,n/2*RING,0,7);fctx.stroke();fctx.restore();
+  $('zoomO').textContent=val('zoom').toFixed(2)+'×';$('rotO').textContent=val('rot')+'°';
+}
+let fRaf=0;const reqFit=()=>{cancelAnimationFrame(fRaf);fRaf=requestAnimationFrame(drawFit)};
+function fitChanged(){
+  if(S.baked){S.baked=false;S.base=null;S.keepBg=false;S.done=0;$('next2').disabled=true;
+    $('msgF').textContent='Fit changed — background removal will run again on the new fit.'}
+  reqFit();
+}
+['zoom','rot','flip'].forEach(id=>$(id).addEventListener('input',fitChanged));
+let fd=null;
+fitc.addEventListener('pointerdown',e=>{if(!S.photo)return;fitc.setPointerCapture(e.pointerId);fd={x:e.clientX,y:e.clientY,sx:S.x,sy:S.y};fitc.style.cursor='grabbing'});
+fitc.addEventListener('pointermove',e=>{if(!fd)return;const k=FULL/fitc.clientWidth;S.x=fd.sx+(e.clientX-fd.x)*k;S.y=fd.sy+(e.clientY-fd.y)*k;fitChanged()});
+const fEnd=()=>{fd=null;fitc.style.cursor=''};
+fitc.addEventListener('pointerup',fEnd);fitc.addEventListener('pointercancel',fEnd);
+fitc.addEventListener('wheel',e=>{if(!S.photo)return;e.preventDefault();$('zoom').value=Math.min(5,Math.max(.3,val('zoom')*(e.deltaY<0?1.06:.94)));fitChanged()},{passive:false});
+$('fit').addEventListener('click',()=>{S.x=S.y=0;$('zoom').value=1;$('rot').value=0;$('flip').checked=false;fitChanged()});
+
+// turn the fitted view into the working image for steps 2–4
+function bake(){
+  const c=document.createElement('canvas');c.width=c.height=FULL;
+  const g=c.getContext('2d');drawPhoto(g,FULL);
+  S.img=c;S.data=g.getImageData(0,0,FULL,FULL);
+  S.mask=new Uint8ClampedArray(FULL*FULL).fill(255);S.base=null;S.keepBg=false;
+  S.cut=document.createElement('canvas');S.cut.width=S.cut.height=FULL;S.cutCtx=S.cut.getContext('2d');
+  S.red=document.createElement('canvas');S.red.width=S.red.height=FULL;S.redCtx=S.red.getContext('2d');
+  S.dirty=true;S.baked=true;$('next2').disabled=true;$('msg1').textContent='Press Remove background.';$('msgF').textContent='';
+  fitView();
+}
+
+/* ================= masks ================= */
+function rebuildCut(){
+  if(!S.img)return;
+  const im=new ImageData(new Uint8ClampedArray(S.data.data),S.w,S.h),q=im.data,m=S.mask;
+  if(!S.keepBg)for(let i=0;i<m.length;i++)q[i*4+3]=Math.min(q[i*4+3],m[i]);
+  S.cutCtx.putImageData(im,0,0);
+  if($('red').checked){
+    const r=new ImageData(S.w,S.h),d=r.data;
+    for(let i=0;i<m.length;i++){const o=i*4;d[o]=255;d[o+1]=30;d[o+2]=30;d[o+3]=(255-m[i])*0.6}
+    S.redCtx.putImageData(r,0,0);
+  }
+  S.dirty=false;
+}
+function blur(a,w,h,r){
+  const t=new Float32Array(a.length),k=2*r+1;
+  for(let y=0;y<h;y++){let s=0;for(let x=-r;x<=r;x++)s+=a[y*w+Math.min(w-1,Math.max(0,x))];
+    for(let x=0;x<w;x++){t[y*w+x]=s/k;s+=a[y*w+Math.min(w-1,x+r+1)]-a[y*w+Math.max(0,x-r)]}}
+  for(let x=0;x<w;x++){let s=0;for(let y=-r;y<=r;y++)s+=t[Math.min(h-1,Math.max(0,y))*w+x];
+    for(let y=0;y<h;y++){a[y*w+x]=s/k;s+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}
+}
+function refine(){
+  if(!S.base)return;
+  const n=S.w*S.h,sh=val('shift'),so=val('soft');
+  if(!sh&&!so){S.ref.set(S.base);return}
+  const r=Math.max(1,Math.round((Math.abs(sh)*1.5+so*1.5)*1.5));
+  const a=new Float32Array(n);for(let i=0;i<n;i++)a[i]=S.base[i]/255;
+  blur(a,S.w,S.h,r);
+  const t=0.5-sh*0.08,wd=0.03+so*0.08;
+  for(let i=0;i<n;i++){let x=(a[i]-(t-wd))/(2*wd);x=x<0?0:x>1?1:x;S.ref[i]=255*x*x*(3-2*x)}
+}
+function compose(){
+  const R=S.ref,E=S.ero,P=S.res,M=S.mask;
+  for(let i=0;i<M.length;i++){let v=R[i];if(P[i]>v)v=P[i];const e=255-E[i];if(e<v)v=e;M[i]=v}
+  S.dirty=true;
+}
+function pushUndo(){S.undo.push([S.ero.slice(),S.res.slice()]);if(S.undo.length>20)S.undo.shift();$('undo').disabled=false}
+function wand(seed){
+  const w=S.w,h=S.h,d=S.data.data,n=w*h,lim=3*(val('tol')*2.55)**2;
+  const seen=new Uint8Array(n),q=new Int32Array(n),hit=new Float32Array(n),r0=seed*4;
+  let qh=0,qt=0;seen[seed]=1;q[qt++]=seed;
+  while(qh<qt){
+    const i=q[qh++],o=i*4,dr=d[o]-d[r0],dg=d[o+1]-d[r0+1],db=d[o+2]-d[r0+2];
+    if(dr*dr+dg*dg+db*db>lim)continue;
+    hit[i]=1;const x=i%w;
+    if(x>0&&!seen[i-1]){seen[i-1]=1;q[qt++]=i-1}
+    if(x<w-1&&!seen[i+1]){seen[i+1]=1;q[qt++]=i+1}
+    if(i>=w&&!seen[i-w]){seen[i-w]=1;q[qt++]=i-w}
+    if(i<n-w&&!seen[i+w]){seen[i+w]=1;q[qt++]=i+w}
+  }
+  blur(hit,w,h,1);
+  for(let i=0;i<n;i++)if(hit[i]>0){const v=Math.min(255,hit[i]*400);if(v>S.ero[i])S.ero[i]=v;S.res[i]=Math.min(S.res[i],255-v)}
+  compose();
+}
+function initMasks(base){
+  const n=S.w*S.h;
+  S.base=base;S.ref=new Uint8ClampedArray(n);S.ero=new Uint8ClampedArray(n);S.res=new Uint8ClampedArray(n);
+  S.undo=[];$('undo').disabled=true;refine();compose();
+}
+
+/* ================= STEP 2: one-click AI removal ================= */
+let lib=null,busy=false;
+function setProg(f){$('prog').hidden=f==null;$('progBar').style.width=((f||0)*100).toFixed(0)+'%'}
+async function aiRemove(){
+  if(!S.img||busy)return;busy=true;
+  ['auto','next2','skip','clear','back2'].forEach(i=>$(i).disabled=true);
+  $('msg1').textContent='Loading the AI model…';setProg(0);
+  try{
+    if(!lib)lib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+    $('msg1').textContent='Cutting out the horse…';
+    const blob=await new Promise(r=>S.img.toBlob(r,'image/png'));
+    const out=await lib.removeBackground(blob,{publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',model:'small',proxyToWorker:false,output:{format:'image/png',quality:1,type:'mask'},
+      progress:(k,c,t)=>{if(k.startsWith('fetch')&&t){setProg(c/t);$('msg1').textContent='Downloading AI model… '+Math.round(c/t*100)+'% (first time only)'}else if(k.startsWith('compute')){setProg(1);$('msg1').textContent='Cutting out the horse…'}}});
+    const bmp=await createImageBitmap(out);
+    const c=document.createElement('canvas');c.width=S.w;c.height=S.h;
+    const g=c.getContext('2d');g.drawImage(bmp,0,0,S.w,S.h);
+    const p=g.getImageData(0,0,S.w,S.h).data,n=S.w*S.h;
+    let hasA=false;for(let i=3;i<p.length;i+=4000)if(p[i]<255){hasA=true;break}
+    const base=new Uint8ClampedArray(n);
+    for(let i=0;i<n;i++)base[i]=hasA?p[i*4+3]:p[i*4];
+    $('shift').value=0;$('soft').value=0;initMasks(base);
+    S.keepBg=false;drawEd();
+    $('msg1').textContent='Done. Next, fine-tune the edges.';
+  }catch(e){
+    console.error(e);
+    $('msg1').textContent='The AI cut-out could not run here ('+String(e&&e.message||e).slice(0,120)+'). Try again, or use Keep background.';
+  }
+  setProg(null);busy=false;
+  ['auto','skip','clear','back2'].forEach(i=>$(i).disabled=false);$('next2').disabled=!S.base;
+}
+$('auto').addEventListener('click',aiRemove);
+$('clear').addEventListener('click',()=>{if(!S.img)return;S.base=null;S.mask.fill(255);S.dirty=true;$('next2').disabled=true;S.done=Math.min(S.done,1);drawEd();$('msg1').textContent='Showing the original. Press Remove background to cut it out again.'});
+
+/* ================= STEPS 2–3: editor view ================= */
+const ed=$('ed'),ectx=ed.getContext('2d');
+const V={s:1,tx:0,ty:0,hx:-1,hy:-1};
+function fitView(){V.s=ed.width/S.w;V.tx=V.ty=0;reqEd()}
+let checker=null;
+function drawEd(){
+  if(S.dirty)rebuildCut();
+  const W=ed.width,H=ed.height;
+  if(!checker){
+    checker=document.createElement('canvas');checker.width=W;checker.height=H;
+    const g=checker.getContext('2d'),t=18;
+    for(let y=0;y<H;y+=t)for(let x=0;x<W;x+=t){g.fillStyle=((x+y)/t)%2?'#cfd6e2':'#f4f6fa';g.fillRect(x,y,t,t)}
+  }
+  ectx.setTransform(1,0,0,1,0,0);ectx.drawImage(checker,0,0);
+  if(!S.img)return;
+  ectx.setTransform(V.s,0,0,V.s,V.tx,V.ty);
+  ectx.imageSmoothingEnabled=V.s<2;
+  if(step===3&&$('red').checked&&S.base){ectx.drawImage(S.img,0,0);ectx.drawImage(S.red,0,0)}
+  else ectx.drawImage(S.cut,0,0);
+  ectx.setLineDash([10/V.s,10/V.s]);ectx.lineWidth=3/V.s;ectx.strokeStyle='#ffc21a';
+  ectx.beginPath();ectx.arc(FULL/2,FULL/2,FULL/2*RING,0,7);ectx.stroke();ectx.setLineDash([]);
+  ectx.setTransform(1,0,0,1,0,0);
+  if(step===3&&V.hx>=0&&(S.mode==='erase'||S.mode==='restore')){
+    const r=val('brush')*W/ed.getBoundingClientRect().width;
+    ectx.lineWidth=2;ectx.strokeStyle='#fff';ectx.beginPath();ectx.arc(V.hx,V.hy,r,0,7);ectx.stroke();
+    ectx.strokeStyle='#123f8c';ectx.beginPath();ectx.arc(V.hx,V.hy,r-2,0,7);ectx.stroke();
+  }
+  $('shiftO').textContent=val('shift');$('softO').textContent=val('soft');
+  $('brushO').textContent=val('brush');$('tolO').textContent=val('tol');
+}
+let edRaf=0;const reqEd=()=>{cancelAnimationFrame(edRaf);edRaf=requestAnimationFrame(drawEd)};
+const toCanvas=e=>{const r=ed.getBoundingClientRect();return{x:(e.clientX-r.left)*ed.width/r.width,y:(e.clientY-r.top)*ed.height/r.height}};
+const toSrc=c=>({x:(c.x-V.tx)/V.s,y:(c.y-V.ty)/V.s});
+function zoomAt(f,cx,cy){
+  const min=ed.width/S.w,ns=Math.min(min*12,Math.max(min,V.s*f));
+  V.tx=cx-(cx-V.tx)*ns/V.s;V.ty=cy-(cy-V.ty)*ns/V.s;V.s=ns;
+  if(ns===min){V.tx=V.ty=0}
+  reqEd();
+}
+function paint(c,erase){
+  const p=toSrc(c),rad=val('brush')*ed.width/ed.getBoundingClientRect().width/V.s,w=S.w,h=S.h;
+  const x0=Math.max(0,Math.floor(p.x-rad)),x1=Math.min(w-1,Math.ceil(p.x+rad));
+  const y0=Math.max(0,Math.floor(p.y-rad)),y1=Math.min(h-1,Math.ceil(p.y+rad));
+  const A=erase?S.ero:S.res,B=erase?S.res:S.ero;
+  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dd=Math.hypot(x-p.x,y-p.y)/rad;if(dd>1)continue;
+    const f=dd<0.65?1:(1-dd)/0.35,i=y*w+x,v=255*f;
+    if(v>A[i])A[i]=v;if(B[i]>255-v)B[i]=255-v;
+  }
+  compose();reqEd();
+}
+function setMode(m){
+  S.mode=m;
+  document.querySelectorAll('#p3 .seg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===m));
+  ed.style.cursor=m==='hand'?'grab':m==='wand'?'crosshair':'none';
+  $('edhint').textContent={hand:'Drag to move around · scroll or ＋/－ to zoom',erase:'Paint over leftover background',restore:'Paint over parts of the horse that went missing',wand:'Click a leftover patch to remove it'}[m];
+}
+document.querySelectorAll('#p3 .seg button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+let edDrag=null;
+ed.addEventListener('pointerdown',e=>{
+  if(step!==3||!S.base)return;ed.setPointerCapture(e.pointerId);
+  const c=toCanvas(e);
+  if(S.mode==='hand'){edDrag={t:'pan',x:c.x,y:c.y,tx:V.tx,ty:V.ty};return}
+  if(S.mode==='wand'){const p=toSrc(c),x=Math.floor(p.x),y=Math.floor(p.y);if(x<0||y<0||x>=S.w||y>=S.h)return;pushUndo();wand(y*S.w+x);reqEd();return}
+  pushUndo();edDrag={t:'paint'};paint(c,S.mode==='erase');
+});
+ed.addEventListener('pointermove',e=>{
+  if(step!==3)return;
+  const c=toCanvas(e);V.hx=c.x;V.hy=c.y;
+  if(!edDrag){if(S.mode==='erase'||S.mode==='restore')reqEd();return}
+  if(edDrag.t==='pan'){V.tx=edDrag.tx+c.x-edDrag.x;V.ty=edDrag.ty+c.y-edDrag.y;reqEd()}
+  else paint(c,S.mode==='erase');
+});
+const edEnd=()=>{edDrag=null};
+ed.addEventListener('pointerup',edEnd);ed.addEventListener('pointercancel',edEnd);
+ed.addEventListener('pointerleave',()=>{V.hx=-1;reqEd()});
+ed.addEventListener('wheel',e=>{if(step!==3||!S.img)return;e.preventDefault();const c=toCanvas(e);zoomAt(e.deltaY<0?1.15:0.87,c.x,c.y)},{passive:false});
+$('zin').addEventListener('click',()=>S.img&&zoomAt(1.4,ed.width/2,ed.height/2));
+$('zout').addEventListener('click',()=>S.img&&zoomAt(0.7,ed.width/2,ed.height/2));
+$('zfit').addEventListener('click',()=>S.img&&fitView());
+$('undo').addEventListener('click',()=>{const u=S.undo.pop();if(!u)return;S.ero=u[0];S.res=u[1];$('undo').disabled=!S.undo.length;compose();reqEd()});
+$('redo0').addEventListener('click',()=>{if(!S.base)return;pushUndo();S.ero.fill(0);S.res.fill(0);$('shift').value=0;$('soft').value=0;refine();compose();reqEd()});
+let refRaf=0;
+['shift','soft'].forEach(id=>$(id).addEventListener('input',()=>{cancelAnimationFrame(refRaf);refRaf=requestAnimationFrame(()=>{refine();compose();drawEd()})}));
+['brush','tol'].forEach(id=>$(id).addEventListener('input',reqEd));
+$('red').addEventListener('change',()=>{S.dirty=true;reqEd()});
+
+/* ================= STEP 4: negative ================= */
+const cv=$('cv'),sim=$('sim'),ctx=cv.getContext('2d'),sctx=sim.getContext('2d');
+function render(size,forPrint){
+  if(S.dirty)rebuildCut();
+  const c=document.createElement('canvas');c.width=c.height=size;
+  const g=c.getContext('2d');
+  if(S.cut)g.drawImage(S.cut,0,0,size,size);
+  const p=g.getImageData(0,0,size,size).data;
+  const b=val('bri')*2.55,ct=val('con'),f=(259*(ct*2.55+255))/(255*(259-ct*2.55));
+  const bgL=$('bgmode').value==='blue'?0:255;
+  const r=size/2,r2=r*r,neg=new Uint8ClampedArray(size*size);
+  for(let y=0,i=0;y<size;y++)for(let x=0;x<size;x++,i++){
+    const dx=x-r+.5,dy=y-r+.5;
+    if(dx*dx+dy*dy>r2){neg[i]=0;continue}
+    const o=i*4,a=p[o+3]/255;let l=bgL;
+    if(a>0){let v=.299*p[o]+.587*p[o+1]+.114*p[o+2];v=f*(v+b-128)+128;v=v<0?0:v>255?255:v;l=v*a+bgL*(1-a)}
+    neg[i]=255-l;
+  }
+  const out=g.createImageData(size,size),q=out.data;
+  for(let i=0;i<neg.length;i++){const o=i*4;q[o]=q[o+1]=q[o+2]=neg[i];q[o+3]=255}
+  g.putImageData(out,0,0);
+  if(forPrint&&$('mirror').checked){
+    const m=document.createElement('canvas');m.width=m.height=size;const mg=m.getContext('2d');
+    mg.translate(size,0);mg.scale(-1,1);mg.drawImage(c,0,0);return{c:m,neg};
+  }
+  return{c,neg};
+}
+function draw(){
+  const n=cv.width,{c,neg}=render(n,false);
+  ctx.drawImage(c,0,0);
+  const im=sctx.createImageData(n,n),q=im.data,W=[246,244,238],B=[16,48,120];
+  for(let i=0;i<neg.length;i++){const t=neg[i]/255,o=i*4;
+    q[o]=W[0]+(B[0]-W[0])*t;q[o+1]=W[1]+(B[1]-W[1])*t;q[o+2]=W[2]+(B[2]-W[2])*t;q[o+3]=255}
+  sctx.putImageData(im,0,0);
+  $('briO').textContent=val('bri');$('conO').textContent=val('con');
+}
+let raf=0;const req=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)};
+['bri','con','mirror','bgmode'].forEach(id=>$(id).addEventListener('input',req));
+$('bgmode').addEventListener('change',req);
+$('reset').addEventListener('click',()=>{$('bri').value=0;$('con').value=25;req()});
+
+/* ================= loading ================= */
+function load(file){
+  if(!file||!file.type.startsWith('image/')){$('msgF').textContent='That file is not an image.';return}
+  const im=new Image();
+  im.onload=()=>{
+    const s=Math.min(1,2400/Math.max(im.width,im.height));
+    S.pw=Math.round(im.width*s);S.ph=Math.round(im.height*s);
+    const c=document.createElement('canvas');c.width=S.pw;c.height=S.ph;c.getContext('2d').drawImage(im,0,0,S.pw,S.ph);
+    S.photo=c;S.x=S.y=0;S.baked=false;S.base=null;S.keepBg=false;S.done=0;
+    $('zoom').value=1;$('rot').value=0;$('flip').checked=false;
+    $('next1').disabled=false;$('msgF').textContent='Place the horse, then press Next.';go(1);
+  };
+  im.onerror=()=>{$('msgF').textContent='Could not read that image. Try a JPEG or PNG.'};
+  im.src=URL.createObjectURL(file);
+}
+$('file').addEventListener('change',e=>load(e.target.files[0]));
+const dr=$('drop');
+dr.addEventListener('dragover',e=>{e.preventDefault();dr.classList.add('on')});
+dr.addEventListener('dragleave',()=>dr.classList.remove('on'));
+dr.addEventListener('drop',e=>{e.preventDefault();dr.classList.remove('on');load(e.dataTransfer.files[0])});
+
+/* ================= downloads ================= */
+function save(name,blob){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent='Saved '+name+'.';
+}
+const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+$('png').addEventListener('click',async()=>{const {c}=render(FULL,true);save('horse-negative-4in-300dpi.png',await toBlob(c))});
+$('pdf').addEventListener('click',()=>{
+  if(!window.jspdf){$('msg').textContent='PDF library did not load; use Download PNG instead.';return}
+  const {c}=render(FULL,true),url=c.toDataURL('image/png');
+  const doc=new jspdf.jsPDF({unit:'in',format:'letter'}),s=DIA+2*BLEED,x=(8.5-s)/2;
+  doc.addImage(url,'PNG',x,0.5,s,s);doc.addImage(url,'PNG',x,5.0,s,s);
+  doc.setFontSize(10);
+  doc.text('Print at ACTUAL SIZE / 100%. Each circle: 4 in ornament + 0.1 in bleed.'+($('mirror').checked?' Mirrored: place ink side DOWN.':''),0.5,9.8);
+  doc.setLineWidth(0.02);doc.line(0.5,10.2,1.5,10.2);doc.line(0.5,10.1,0.5,10.3);doc.line(1.5,10.1,1.5,10.3);
+  doc.text('This line must measure exactly 1 inch',1.7,10.25);
+  save('horse-negative-4in-print.pdf',doc.output('blob'));
+});
+
+go(1);
+}
+</script>
+</body>
+</html>
