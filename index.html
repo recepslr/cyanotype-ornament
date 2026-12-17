@@ -345,7 +345,7 @@ async function aiRemove(){
   ['auto','next2','skip','clear','back2'].forEach(i=>$(i).disabled=true);
   $('msg1').textContent='Loading the AI model…';setProg(0);
   try{
-    if(!lib)lib=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.4.5/+esm');
+    if(!lib)lib=await import('./bgr.mjs');
     $('msg1').textContent='Cutting out the horse…';
     const blob=await new Promise(r=>S.img.toBlob(r,'image/png'));
     const out=await lib.removeBackground(blob,{publicPath:'https://staticimgly.com/@imgly/background-removal-data/1.4.5/dist/',model:'small',proxyToWorker:false,output:{format:'image/png',quality:1,type:'mask'},
