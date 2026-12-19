@@ -26,7 +26,7 @@ header h1{font-size:clamp(28px,4vw,44px);font-weight:800}
 header p{margin:4px 0 0;opacity:.85;max-width:60ch}
 .sunmark{width:44px;height:44px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 6px #ffc21a44}
 </style>
-<header><div><span class="sunmark" aria-hidden="true"></span><section><h1>Cyanotype ornament negative</h1><p>Photo in, actual-size 4-inch round negative out — ready to print on transparency film and lay on your bisque ornament in the sun.</p></section></div></header>
+<header><div><span class="sunmark" aria-hidden="true"></span><section><h1>Cyanotype ornament negative</h1><p>Photo in, actual-size round negative out (2, 3 or 4 inch) — ready to print on transparency film and lay on your bisque ornament in the sun.</p></section></div></header>
 
 <style>
 .bar{max-width:1240px;margin:18px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -81,13 +81,18 @@ h2{font-size:22px;margin-bottom:4px}
 <main id="s1">
 <section class="panel">
   <label class="drop" id="drop"><input type="file" id="file" accept="image/*"><b>Choose your horse photo</b> or drop it here</label>
-  <canvas id="fitc" class="round" width="600" height="600" aria-label="Photo inside the 4-inch circle. Drag to move."></canvas>
+  <canvas id="fitc" class="round" width="600" height="600" aria-label="Photo inside the ornament circle. Drag to move."></canvas>
   <p class="hint">Drag to move · scroll to zoom · dashed ring = ornament edge</p>
 </section>
 <section class="ctl">
   <div class="box">
     <h2>Fit & resize</h2>
-    <p>Place the horse inside the 4-inch circle. The outer band past the dashed ring is extra margin.</p>
+    <div class="seg" role="group" aria-label="Ornament size" id="sizes">
+      <button type="button" data-size="2" aria-pressed="false">2 inch</button>
+      <button type="button" data-size="3" aria-pressed="false">3 inch</button>
+      <button type="button" data-size="4" aria-pressed="true">4 inch</button>
+    </div>
+    <p>Pick your ornament size, then place the horse inside the <span id="sizeTxt">4-inch</span> circle. The outer band past the dashed ring is extra margin.</p>
     <label>Zoom <input type="range" id="zoom" min="0.3" max="5" step="0.01" value="1"><output id="zoomO">1.00×</output></label>
     <label>Rotate <input type="range" id="rot" min="-180" max="180" step="1" value="0"><output id="rotO">0°</output></label>
     <label class="chk"><input type="checkbox" id="flip"> Flip photo left ↔ right</label>
@@ -198,8 +203,8 @@ h2{font-size:22px;margin-bottom:4px}
 {
 const $=i=>document.getElementById(i);
 const val=id=>parseFloat($(id).value);
-const DPI=300,DIA=4,BLEED=0.1,FULL=Math.round((DIA+2*BLEED)*DPI); // 1260 px = 4.2 in
-const RING=DIA/(DIA+2*BLEED);                                       // ornament edge as share of the circle
+const DPI=300,BLEED=0.1;
+let DIA=4,FULL=Math.round((DIA+2*BLEED)*DPI),RING=DIA/(DIA+2*BLEED); // ornament size in inches; working px incl. bleed
 const S={photo:null,pw:0,ph:0,x:0,y:0,baked:false,
   img:null,w:FULL,h:FULL,data:null,cut:null,cutCtx:null,red:null,redCtx:null,
   base:null,ref:null,ero:null,res:null,mask:null,keepBg:false,mode:'hand',undo:[],dirty:true,done:0};
@@ -231,6 +236,17 @@ $('skip').addEventListener('click',()=>{S.keepBg=true;S.dirty=true;S.done=Math.m
 $('back3').addEventListener('click',()=>go(2));
 $('next3').addEventListener('click',()=>{S.keepBg=false;S.dirty=true;S.done=Math.max(S.done,3);$('msg').textContent='';go(4)});
 $('back4').addEventListener('click',()=>go(S.keepBg?2:3));
+
+/* ================= STEP 1: ornament size ================= */
+function setSize(d){
+  const old=FULL;
+  DIA=d;FULL=Math.round((DIA+2*BLEED)*DPI);RING=DIA/(DIA+2*BLEED);
+  S.x*=FULL/old;S.y*=FULL/old;S.w=S.h=FULL;
+  document.querySelectorAll('#sizes button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.size===d));
+  $('sizeTxt').textContent=d+'-inch';
+  fitChanged();
+}
+document.querySelectorAll('#sizes button').forEach(b=>b.addEventListener('click',()=>setSize(+b.dataset.size)));
 
 /* ================= STEP 1: fit & resize ================= */
 const fitc=$('fitc'),fctx=fitc.getContext('2d');
@@ -270,7 +286,7 @@ $('fit').addEventListener('click',()=>{S.x=S.y=0;$('zoom').value=1;$('rot').valu
 function bake(){
   const c=document.createElement('canvas');c.width=c.height=FULL;
   const g=c.getContext('2d');drawPhoto(g,FULL);
-  S.img=c;S.data=g.getImageData(0,0,FULL,FULL);
+  S.w=S.h=FULL;S.img=c;S.data=g.getImageData(0,0,FULL,FULL);
   S.mask=new Uint8ClampedArray(FULL*FULL).fill(255);S.base=null;S.keepBg=false;
   S.cut=document.createElement('canvas');S.cut.width=S.cut.height=FULL;S.cutCtx=S.cut.getContext('2d');
   S.red=document.createElement('canvas');S.red.width=S.red.height=FULL;S.redCtx=S.red.getContext('2d');
@@ -526,17 +542,19 @@ function save(name,blob){
   setTimeout(()=>URL.revokeObjectURL(u),4000);$('msg').textContent='Saved '+name+'.';
 }
 const toBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
-$('png').addEventListener('click',async()=>{const {c}=render(FULL,true);save('horse-negative-4in-300dpi.png',await toBlob(c))});
+$('png').addEventListener('click',async()=>{const {c}=render(FULL,true);save('horse-negative-'+DIA+'in-300dpi.png',await toBlob(c))});
 $('pdf').addEventListener('click',()=>{
   if(!window.jspdf){$('msg').textContent='PDF library did not load; use Download PNG instead.';return}
   const {c}=render(FULL,true),url=c.toDataURL('image/png');
-  const doc=new jspdf.jsPDF({unit:'in',format:'letter'}),s=DIA+2*BLEED,x=(8.5-s)/2;
-  doc.addImage(url,'PNG',x,0.5,s,s);doc.addImage(url,'PNG',x,5.0,s,s);
+  const doc=new jspdf.jsPDF({unit:'in',format:'letter'}),s=DIA+2*BLEED,gap=0.3;
+  const cols=Math.max(1,Math.floor((7.5+gap)/(s+gap))),rows=Math.max(1,Math.floor((9.1+gap)/(s+gap)));
+  const x0=(8.5-(cols*s+(cols-1)*gap))/2;
+  for(let r=0;r<rows;r++)for(let k=0;k<cols;k++)doc.addImage(url,'PNG',x0+k*(s+gap),0.5+r*(s+gap),s,s);
   doc.setFontSize(10);
-  doc.text('Print at ACTUAL SIZE / 100%. Each circle: 4 in ornament + 0.1 in bleed.'+($('mirror').checked?' Mirrored: place ink side DOWN.':''),0.5,9.8);
+  doc.text('Print at ACTUAL SIZE / 100%. Each circle: '+DIA+' in ornament + 0.1 in bleed.'+($('mirror').checked?' Mirrored: place ink side DOWN.':''),0.5,9.8);
   doc.setLineWidth(0.02);doc.line(0.5,10.2,1.5,10.2);doc.line(0.5,10.1,0.5,10.3);doc.line(1.5,10.1,1.5,10.3);
   doc.text('This line must measure exactly 1 inch',1.7,10.25);
-  save('horse-negative-4in-print.pdf',doc.output('blob'));
+  save('horse-negative-'+DIA+'in-print.pdf',doc.output('blob'));
 });
 
 go(1);

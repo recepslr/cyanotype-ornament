@@ -1,6 +1,6 @@
 # Cyanotype ornament negative maker
 
-Turn a photo into an actual-size 4-inch round negative for a cyanotype sun print on a ceramic ornament.
+Turn a photo into an actual-size 2, 3 or 4-inch round negative for a cyanotype sun print on a ceramic ornament.
 
 **Use it:** https://recepslr.github.io/cyanotype-ornament/
 
